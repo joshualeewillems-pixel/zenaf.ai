@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palace render isolation</title>
+<style>
+  body { margin: 8px; font-family: sans-serif; background: #fff; color: #222; }
+  h2 { font-size: 17px; margin: 18px 0 4px; }
+  p { font-size: 13px; margin: 0 0 6px; color: #444; }
+  .frame { position: relative; width: 390px; height: 472.7px; overflow: hidden; background: #f3ecd9; outline: 2px solid #c00; }
+  .grid { position: absolute; inset: 0; pointer-events: none; z-index: 50;
+    background-image:
+      repeating-linear-gradient(to right, rgba(255,0,0,.45) 0 1px, transparent 1px 39px),
+      repeating-linear-gradient(to bottom, rgba(255,0,0,.45) 0 1px, transparent 1px 47.27px); }
+  .glab { position: absolute; left: 2px; z-index: 51; font-size: 11px; font-weight: bold; color: #c00; background: rgba(255,255,255,.75); padding: 0 2px; }
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .below { position: absolute; left: -4.17%; top: 28.04%; width: 110.98%; height: 100.03%; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style></head><body>
+<h1 style="font-size:19px">Palace render isolation — same assets, same numbers, four mechanisms</h1>
+<p>Red gridlines are every 10% of the frame. Frame is 390 x 472.7 px (the app frame scaled).</p>
+
+<h2>PANEL A — control: sky + palace-below as a plain img, nothing else</h2>
+<div class="frame">
+  <img class="sky" src="https://zenaf-staging.fly.dev/assets/palace-sky-band-hcQVR5FK.webp">
+  <img class="below" src="https://zenaf-staging.fly.dev/assets/palace-below-D4_H3vVQ.webp">
+  <div class="grid"></div><div class="glab" style="top:24%">25%</div><div class="glab" style="top:49%">50%</div><div class="glab" style="top:74%">75%</div>
+</div>
+
+<h2>PANEL B — exact app replica: SVG shell halves with SVG masks + SVG pattern floor</h2>
+<div class="frame">
+  <img class="sky" src="https://zenaf-staging.fly.dev/assets/palace-sky-band-hcQVR5FK.webp">
+  <img class="below" src="https://zenaf-staging.fly.dev/assets/palace-below-D4_H3vVQ.webp">
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <defs><mask id="mbB" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2760" height="3090">
+      <rect x="-600" y="-600" width="2760" height="1730" fill="#fff"/>
+      <ellipse cx="780" cy="1130" rx="607.25" ry="437.22" fill="#000"/>
+    </mask></defs>
+    <image href="https://zenaf-staging.fly.dev/assets/dome-shell-extracted-v2-CUOzpStN.webp" x="-343.07" y="65.14" width="2211.9" height="1735.2" preserveAspectRatio="none" mask="url(#mbB)"/>
+  </svg>
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="pvB" width="400" height="400" patternUnits="userSpaceOnUse">
+      <image href="https://zenaf-staging.fly.dev/assets/palace-floor-paving-Bj9xnxh5.png" width="400" height="400"/>
+    </pattern></defs>
+    <circle cx="780" cy="1130" r="640" fill="url(#pvB)"/>
+  </svg>
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <defs><mask id="mbF" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2760" height="3090">
+      <rect x="-600" y="1130" width="2760" height="1360" fill="#fff"/>
+      <ellipse cx="780" cy="1130" rx="636.79" ry="458.48" fill="#000"/>
+    </mask></defs>
+    <image href="https://zenaf-staging.fly.dev/assets/dome-shell-extracted-v2-CUOzpStN.webp" x="-343.07" y="65.14" width="2211.9" height="1735.2" preserveAspectRatio="none" mask="url(#mbF)"/>
+  </svg>
+  <div class="grid"></div><div class="glab" style="top:24%">25%</div><div class="glab" style="top:49%">50%</div><div class="glab" style="top:74%">75%</div>
+</div>
+
+<h2>PANEL C — like B but shell halves are plain imgs with CSS inset clips (no SVG, no mask)</h2>
+<div class="frame">
+  <img class="sky" src="https://zenaf-staging.fly.dev/assets/palace-sky-band-hcQVR5FK.webp">
+  <img class="below" src="https://zenaf-staging.fly.dev/assets/palace-below-D4_H3vVQ.webp">
+  <img src="https://zenaf-staging.fly.dev/assets/dome-shell-extracted-v2-CUOzpStN.webp" style="position:absolute; left:-21.99%; top:3.45%; width:141.79%; height:91.81%; object-fit: fill; clip-path: inset(0 0 38.63% 0);">
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="pvC" width="400" height="400" patternUnits="userSpaceOnUse">
+      <image href="https://zenaf-staging.fly.dev/assets/palace-floor-paving-Bj9xnxh5.png" width="400" height="400"/>
+    </pattern></defs>
+    <circle cx="780" cy="1130" r="640" fill="url(#pvC)"/>
+  </svg>
+  <img src="https://zenaf-staging.fly.dev/assets/dome-shell-extracted-v2-CUOzpStN.webp" style="position:absolute; left:-21.99%; top:3.45%; width:141.79%; height:91.81%; object-fit: fill; clip-path: inset(61.37% 0 0 0);">
+  <div class="grid"></div><div class="glab" style="top:24%">25%</div><div class="glab" style="top:49%">50%</div><div class="glab" style="top:74%">75%</div>
+</div>
+
+<h2>PANEL D — palace-below as an SVG image (not an img) + shell front SVG mask, no floor</h2>
+<div class="frame">
+  <img class="sky" src="https://zenaf-staging.fly.dev/assets/palace-sky-band-hcQVR5FK.webp">
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <image href="https://zenaf-staging.fly.dev/assets/palace-below-D4_H3vVQ.webp" x="-65" y="530" width="1731" height="1891" preserveAspectRatio="none"/>
+  </svg>
+  <svg class="layer" viewBox="0 0 1560 1890" preserveAspectRatio="none" aria-hidden="true">
+    <defs><mask id="mdF" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2760" height="3090">
+      <rect x="-600" y="1130" width="2760" height="1360" fill="#fff"/>
+      <ellipse cx="780" cy="1130" rx="636.79" ry="458.48" fill="#000"/>
+    </mask></defs>
+    <image href="https://zenaf-staging.fly.dev/assets/dome-shell-extracted-v2-CUOzpStN.webp" x="-343.07" y="65.14" width="2211.9" height="1735.2" preserveAspectRatio="none" mask="url(#mdF)"/>
+  </svg>
+  <div class="grid"></div><div class="glab" style="top:24%">25%</div><div class="glab" style="top:49%">50%</div><div class="glab" style="top:74%">75%</div>
+</div>
+<p style="margin-top:16px">End of panels.</p>
+</body></html>
